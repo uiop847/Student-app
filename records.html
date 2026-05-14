@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Records — StudentBase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0c0f0a;
+      --surface:   #141710;
+      --border:    #252b1f;
+      --accent:    #b8f55a;
+      --accent-dim:#8fc43a;
+      --muted:     #4a5240;
+      --text:      #e8ede0;
+      --text-dim:  #8a9480;
+      --red:       #ff6b6b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Instrument Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(184,245,90,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184,245,90,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.5; transform:scale(0.8); }
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+
+    .btn-nav {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 7px 16px;
+      border-radius: 100px;
+      transition: all 0.2s;
+      font-weight: 500;
+      background: none;
+      cursor: pointer;
+      font-family: 'Instrument Sans', sans-serif;
+    }
+
+    .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      border-color: rgba(255,107,107,0.3);
+      color: var(--red);
+    }
+
+    .btn-danger:hover { border-color: var(--red); background: rgba(255,107,107,0.05); color: var(--red); }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── HEADER ── */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .page-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    /* ── STATS ROW ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+      animation: fadeIn 0.4s 0.1s ease forwards;
+      opacity: 0;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    .stat-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .stat-value { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      animation: fadeIn 0.4s 0.15s ease forwards;
+      opacity: 0;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--text);
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus { border-color: var(--accent); }
+    .search-box::placeholder { color: var(--muted); }
+
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--text-dim);
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      padding-right: 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234a5240' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .filter-select option { background: var(--surface); }
+    .filter-select:focus { border-color: var(--accent); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: fadeIn 0.4s 0.2s ease forwards;
+      opacity: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 14px 18px;
+      white-space: nowrap;
+    }
+
+    th.sort-btn {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.sort-btn:hover { color: var(--accent); }
+    th.active-sort { color: var(--accent); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      animation: rowIn 0.3s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes rowIn {
+      from { opacity:0; transform:translateX(-8px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(184,245,90,0.03); }
+
+    td {
+      padding: 13px 18px;
+      font-size: 0.82rem;
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .name-cell { display: flex; align-items: center; gap: 10px; }
+    .name-text { font-weight: 600; }
+    .email-text { font-size: 0.75rem; color: var(--text-dim); margin-top: 1px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 100px;
+      background: rgba(184,245,90,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(184,245,90,0.2);
+      white-space: nowrap;
+    }
+
+    .badge.year {
+      background: rgba(138,148,128,0.1);
+      color: var(--text-dim);
+      border-color: var(--border);
+    }
+
+    .btn-del {
+      background: none;
+      border: 1px solid rgba(255,107,107,0.25);
+      color: var(--red);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Instrument Sans', sans-serif;
+    }
+
+    .btn-del:hover {
+      background: rgba(255,107,107,0.1);
+      border-color: var(--red);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+    }
+
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .empty-sub { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 20px; }
+
+    .btn-add {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--bg);
+      text-decoration: none;
+      border-radius: 100px;
+      padding: 10px 24px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      transition: all 0.2s;
+    }
+
+    .btn-add:hover { background: var(--accent-dim); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: var(--surface);
+      border: 1px solid var(--red);
+      color: var(--text);
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      width: 90%; max-width: 360px;
+      transform: scale(0.95);
+      transition: transform 0.2s;
+    }
+
+    .modal-overlay.open .modal { transform: scale(1); }
+
+    .modal h2 { font-family: 'Syne', sans-serif; font-size: 1.1rem; margin-bottom: 8px; }
+    .modal p { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 20px; }
+
+    .modal-btns { display: flex; gap: 10px; }
+
+    .modal-btns button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Instrument Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel-modal {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .btn-cancel-modal:hover { border-color: var(--text-dim); }
+
+    .btn-confirm-del {
+      background: var(--red);
+      border: 1px solid var(--red);
+      color: #fff;
+    }
+
+    .btn-confirm-del:hover { opacity: 0.85; }
+
+    @media (max-width: 700px) {
+      nav { padding: 16px 20px; }
+      .wrapper { padding: 24px 16px 60px; }
+      h1 { font-size: 1.4rem; }
+      table { min-width: 700px; }
+      .table-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="logo">
+      <div class="logo-dot"></div>
+      StudentBase
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="btn-nav">+ Register Student</a>
+      <button class="btn-nav btn-danger" id="clearAllBtn">Clear All</button>
+    </div>
+  </nav>
+
+  <div class="wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <p class="page-tag">Database</p>
+        <h1>Student <span>Records</span></h1>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Courses</div>
+        <div class="stat-value" id="statCourses">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Age</div>
+        <div class="stat-value" id="statAge">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Latest Entry</div>
+        <div class="stat-value" id="statLatest" style="font-size:0.9rem; padding-top:4px;">—</div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <input class="search-box" id="searchBox" type="text" placeholder="Search by name, email or course..." />
+      <select class="filter-select" id="filterCourse">
+        <option value="">All Courses</option>
+        <option>Computer Science</option>
+        <option>Software Engineering</option>
+        <option>Data Science</option>
+        <option>Electrical Engineering</option>
+        <option>Business Administration</option>
+        <option>Mathematics</option>
+        <option>Other</option>
+      </select>
+      <select class="filter-select" id="filterYear">
+        <option value="">All Years</option>
+        <option>1st Year</option>
+        <option>2nd Year</option>
+        <option>3rd Year</option>
+        <option>4th Year</option>
+        <option>Graduate</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sort-btn" data-key="firstName">Name ↕</th>
+            <th>Course</th>
+            <th>Year</th>
+            <th class="sort-btn" data-key="age">Age ↕</th>
+            <th>Phone</th>
+            <th class="sort-btn" data-key="registeredAt">Registered ↕</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-icon">🎓</div>
+        <div class="empty-title">No students yet</div>
+        <div class="empty-sub">Register your first student on the form page.</div>
+        <a href="index.html" class="btn-add">Register Now →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span>🗑️</span>
+    <span id="toastMsg">Student removed.</span>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2>Delete Student?</h2>
+      <p id="modalDesc">This action cannot be undone.</p>
+      <div class="modal-btns">
+        <button class="btn-cancel-modal" id="cancelDel">Cancel</button>
+        <button class="btn-confirm-del" id="confirmDel">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // ── HELPERS ──────────────────────────────────────────
+
+    // Always read fresh from localStorage — never stale
+    function getStudents() {
+      try {
+        return JSON.parse(localStorage.getItem('students') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStudents(arr) {
+      localStorage.setItem('students', JSON.stringify(arr));
+    }
+
+    function getInitials(s) {
+      return ((s.firstName || '?')[0] + (s.lastName || '?')[0]).toUpperCase();
+    }
+
+    // ── STATE ────────────────────────────────────────────
+    let sortKey        = 'registeredAt';
+    let sortAsc        = false;
+    let deleteTargetId = null;   // stored as NUMBER (same type as student.id)
+
+    // ── STATS ────────────────────────────────────────────
+    function updateStats() {
+      const students = getStudents();
+
+      document.getElementById('statTotal').textContent = students.length;
+
+      const uniqueCourses = new Set(students.map(s => s.course)).size;
+      document.getElementById('statCourses').textContent = uniqueCourses || 0;
+
+      const avgAge = students.length
+        ? Math.round(students.reduce((sum, s) => sum + (+s.age), 0) / students.length)
+        : '—';
+      document.getElementById('statAge').textContent = avgAge;
+
+      const latest = students.length ? students[students.length - 1].firstName : '—';
+      document.getElementById('statLatest').textContent = latest;
+    }
+
+    // ── RENDER TABLE ─────────────────────────────────────
+    function render() {
+      const students = getStudents();               // fresh read every time
+      const search   = document.getElementById('searchBox').value.toLowerCase().trim();
+      const course   = document.getElementById('filterCourse').value;
+      const year     = document.getElementById('filterYear').value;
+
+      // Filter
+      let filtered = students.filter(s => {
+        const matchSearch = !search ||
+          `${s.firstName} ${s.lastName} ${s.email} ${s.course}`.toLowerCase().includes(search);
+        const matchCourse = !course || s.course === course;
+        const matchYear   = !year   || s.year   === year;
+        return matchSearch && matchCourse && matchYear;
+      });
+
+      // Sort
+      filtered.sort((a, b) => {
+        let av = a[sortKey], bv = b[sortKey];
+        if (sortKey === 'age') { av = +av; bv = +bv; }
+        else { av = String(av); bv = String(bv); }
+        if (av < bv) return sortAsc ? -1 : 1;
+        if (av > bv) return sortAsc ?  1 : -1;
+        return 0;
+      });
+
+      const tbody = document.getElementById('tableBody');
+      const empty = document.getElementById('emptyState');
+      tbody.innerHTML = '';
+
+      // Show empty state if no records at all
+      if (students.length === 0) {
+        empty.style.display = 'block';
+        empty.innerHTML = `
+          <div class="empty-icon">🎓</div>
+          <div class="empty-title">No students yet</div>
+          <div class="empty-sub">Register your first student on the form page.</div>
+          <a href="index.html" class="btn-add">Register Now →</a>
+        `;
+        return;
+      }
+
+      // Show "no results" if search/filter returned nothing
+      if (filtered.length === 0) {
+        empty.style.display = 'block';
+        empty.innerHTML = `
+          <div class="empty-icon">🔍</div>
+          <div class="empty-title">No results found</div>
+          <div class="empty-sub">Try changing your search or filters.</div>
+        `;
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      // Build rows
+      filtered.forEach((s, i) => {
+        const tr = document.createElement('tr');
+        tr.style.animationDelay = `${i * 40}ms`;
+
+        // Use String(s.id) in data-id so we can compare correctly
+        tr.innerHTML = `
+          <td>
+            <div class="name-cell">
+              <div class="avatar">${getInitials(s)}</div>
+              <div>
+                <div class="name-text">${s.firstName} ${s.lastName}</div>
+                <div class="email-text">${s.email}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge">${s.course}</span></td>
+          <td><span class="badge year">${s.year}</span></td>
+          <td>${s.age}</td>
+          <td style="color:var(--text-dim)">${s.phone}</td>
+          <td style="color:var(--text-dim);font-size:0.75rem">${s.registeredAt}</td>
+          <td>
+            <button class="btn-del" data-id="${s.id}">Remove</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Attach remove button listeners
+      // Compare as strings to avoid number/string mismatch
+      tbody.querySelectorAll('.btn-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openModal(btn.dataset.id);   // keep as string
+        });
+      });
+    }
+
+    // ── SORT BUTTONS ─────────────────────────────────────
+    document.querySelectorAll('th.sort-btn').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.key;
+        sortAsc = (sortKey === key) ? !sortAsc : true;
+        sortKey = key;
+        document.querySelectorAll('th').forEach(t => t.classList.remove('active-sort'));
+        th.classList.add('active-sort');
+        render();
+      });
+    });
+
+    // ── SEARCH & FILTER ──────────────────────────────────
+    document.getElementById('searchBox').addEventListener('input', render);
+    document.getElementById('filterCourse').addEventListener('change', render);
+    document.getElementById('filterYear').addEventListener('change', render);
+
+    // ── DELETE MODAL ─────────────────────────────────────
+    function openModal(id) {
+      deleteTargetId = id;   // id is a string from data-id attribute
+      const students = getStudents();
+      // Compare as strings
+      const s = students.find(st => String(st.id) === String(id));
+      document.getElementById('modalDesc').textContent =
+        s ? `Remove ${s.firstName} ${s.lastName} from the database?`
+          : 'Are you sure you want to remove this student?';
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    document.getElementById('cancelDel').addEventListener('click', () => {
+      document.getElementById('modalOverlay').classList.remove('open');
+      deleteTargetId = null;
+    });
+
+    // Click outside modal to close
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modalOverlay')) {
+        document.getElementById('modalOverlay').classList.remove('open');
+        deleteTargetId = null;
+      }
+    });
+
+    // Confirm delete
+    document.getElementById('confirmDel').addEventListener('click', () => {
+      if (deleteTargetId === null) return;
+
+      let students = getStudents();
+      const s = students.find(st => String(st.id) === String(deleteTargetId));
+
+      // Remove the student
+      students = students.filter(st => String(st.id) !== String(deleteTargetId));
+      saveStudents(students);
+
+      document.getElementById('modalOverlay').classList.remove('open');
+      deleteTargetId = null;
+
+      updateStats();
+      render();
+      showToast(`${s ? s.firstName + ' ' + s.lastName : 'Student'} removed.`);
+    });
+
+    // ── CLEAR ALL ────────────────────────────────────────
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      const students = getStudents();
+      if (!students.length) {
+        showToast('Nothing to clear!');
+        return;
+      }
+      if (confirm(`Delete all ${students.length} student(s)? This cannot be undone.`)) {
+        localStorage.removeItem('students');
+        updateStats();
+        render();
+        showToast('All records cleared.');
+      }
+    });
+
+    // ── TOAST ────────────────────────────────────────────
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    // ── INIT ─────────────────────────────────────────────
+    updateStats();
+    render();
+
+    console.log('📋 Records page loaded. Students in localStorage:', getStudents().length);
+  </script>
+</body>
+</html>
